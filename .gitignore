@@ -1,0 +1,21 @@
+# Ne part PAS sur GitHub / Netlify : seul le site lui-même est publié.
+
+# Tests et rapports (campagne automatique + captures)
+tests/
+
+# Sauvegardes locales
+_backup-*/
+
+# Fichiers d'outils et dossiers privés
+.claude/
+.playwright-mcp/
+
+# Anciens scripts plus utilisés par la page
+lanyard.js
+Nav-bars.js
+
+# Fichiers système (macOS / Windows)
+._*
+.DS_Store
+Thumbs.db
+desktop.ini

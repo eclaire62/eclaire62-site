@@ -1,0 +1,16 @@
+# Site statique : pas de compilation, Netlify publie le dossier tel quel.
+[build]
+  publish = "."
+
+# Polices, icônes et modèle 3D changent rarement : le navigateur les garde en cache une semaine.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Sécurité de base
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

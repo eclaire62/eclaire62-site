@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr" data-glass="liquid">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8ff">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+    <meta name="description" content="eclaire62, développeur basé en France.">
+    <meta property="og:title" content="eclaire62">
+    <meta property="og:description" content="Développeur, basé en France.">
+    <meta property="og:image" content="favicon.webp">
+    <title>eclaire62</title>
+    <link rel="icon" href="favicon.webp" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&family=Space+Grotesk:wght@500;700&display=swap">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <!-- Campagne de tests : chargée uniquement avec l'adresse index.html?tests (jamais pour les visiteurs) -->
+    <script>
+        if (/[?&]tests(=|&|$)/.test(location.search)) {
+            window.__testErrors = [];
+            addEventListener('error', (e) => __testErrors.push(String(e.message || e)));
+            addEventListener('unhandledrejection', (e) => __testErrors.push(String(e.reason)));
+            const s = document.createElement('script');
+            s.src = 'tests/campagne.js';
+            document.head.append(s);
+        }
+    </script>
+    <script defer src="FooterTime.js"></script>
+    <script defer src="Fun.js"></script>
+    <script defer src="Voyage.js"></script>
+    <!-- Three.js (3D) depuis un CDN, version figée -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script type="module" src="Voyage3D.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <!-- Décor : purement visuel -->
+    <div class="backdrop" aria-hidden="true">
+        <span class="blob blob-1"></span>
+        <span class="blob blob-2"></span>
+        <span class="blob blob-3"></span>
+        <span class="grid-lines"></span>
+        <canvas class="stars"></canvas>
+        <span class="grain"></span>
+    </div>
+
+    <!-- Filtre de réfraction « liquid glass » : déforme ce qui est derrière la barre -->
+    <svg class="svg-filters" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="liquid-glass" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="3" result="noise">
+                <animate attributeName="baseFrequency" dur="18s" values="0.008 0.012;0.012 0.008;0.008 0.012" repeatCount="indefinite"/>
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+    <div class="scroll-progress" aria-hidden="true"></div>
+
+    <header class="bar glass">
+        <span class="bar-sweep" aria-hidden="true"></span>
+        <span class="bar-name" translate="no"><span class="bar-dot" aria-hidden="true"></span>eclaire62</span>
+        <nav aria-label="Réseaux">
+            <ul class="bar-links">
+                <li><a href="https://discord.gg/pdTFgMFaCn" target="_blank" rel="noopener noreferrer" translate="no">Discord</a></li>
+                <li><a href="https://github.com/eclaire62" target="_blank" rel="noopener noreferrer" translate="no">GitHub</a></li>
+            </ul>
+            <span class="nav-pill" aria-hidden="true"></span>
+        </nav>
+    </header>
+
+    <main id="contenu">
+        <section class="hero">
+            <p class="badge"><span class="badge-pulse" aria-hidden="true"></span>Disponible pour des projets</p>
+            <h1 class="title" translate="no">eclaire62</h1>
+            <p class="lede"><span class="typed">Développeur</span><span class="caret" aria-hidden="true"></span>, basé en France.</p>
+            <div class="hero-actions">
+                <a class="cta" data-magnetic href="https://discord.gg/pdTFgMFaCn" target="_blank" rel="noopener noreferrer">
+                    <span class="cta-label"><i class="fa-brands fa-discord" aria-hidden="true"></i> Rejoindre le Discord</span>
+                </a>
+                <a class="ghost" data-magnetic href="https://github.com/eclaire62" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-brands fa-github" aria-hidden="true"></i> Voir mon GitHub
+                </a>
+            </div>
+            <div class="scroll-hint" aria-hidden="true"><span></span></div>
+        </section>
+
+        <!-- Voyage : un vaisseau traverse l'écran pendant le défilement et raconte qui je suis -->
+        <section class="voyage" aria-labelledby="voyage-title">
+            <div class="voyage-sticky">
+                <h2 id="voyage-title" class="voyage-title">Journal de bord</h2>
+                <div class="voyage-ship" aria-hidden="true">
+                    <svg viewBox="0 0 320 160" class="ship">
+                        <defs>
+                            <linearGradient id="ship-hull" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#e9e6f5"/>
+                                <stop offset="0.55" stop-color="#a9a3c2"/>
+                                <stop offset="1" stop-color="#5d5776"/>
+                            </linearGradient>
+                            <linearGradient id="ship-glass" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#67e8f9"/>
+                                <stop offset="1" stop-color="#7c3aed"/>
+                            </linearGradient>
+                            <radialGradient id="ship-flame" cx="1" cy="0.5" r="1">
+                                <stop offset="0" stop-color="#ffffff"/>
+                                <stop offset="0.25" stop-color="#67e8f9"/>
+                                <stop offset="0.6" stop-color="#7c3aed" stop-opacity="0.7"/>
+                                <stop offset="1" stop-color="#ec4899" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <!-- flammes des réacteurs -->
+                        <g class="ship-flames">
+                            <ellipse cx="38" cy="58" rx="40" ry="9" fill="url(#ship-flame)"/>
+                            <ellipse cx="38" cy="102" rx="40" ry="9" fill="url(#ship-flame)"/>
+                        </g>
+                        <!-- ailes -->
+                        <path d="M120 70 L176 16 L206 16 L170 70 Z" fill="#7a7494"/>
+                        <path d="M120 90 L176 144 L206 144 L170 90 Z" fill="#5d5776"/>
+                        <rect x="174" y="12" width="40" height="6" rx="3" fill="#ec4899"/>
+                        <rect x="174" y="142" width="40" height="6" rx="3" fill="#ec4899"/>
+                        <!-- réacteurs -->
+                        <rect x="70" y="48" width="70" height="20" rx="8" fill="#4b4563"/>
+                        <rect x="70" y="92" width="70" height="20" rx="8" fill="#4b4563"/>
+                        <rect x="66" y="51" width="8" height="14" rx="3" fill="#67e8f9"/>
+                        <rect x="66" y="95" width="8" height="14" rx="3" fill="#67e8f9"/>
+                        <!-- fuselage -->
+                        <path d="M84 66 Q100 56 170 58 L290 76 Q300 80 290 84 L170 102 Q100 104 84 94 Z" fill="url(#ship-hull)"/>
+                        <path d="M140 80 L280 80" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+                        <!-- cockpit -->
+                        <path d="M196 66 Q226 64 248 76 Q226 80 196 78 Z" fill="url(#ship-glass)"/>
+                        <circle cx="120" cy="80" r="6" fill="#f59e0b"/>
+                    </svg>
+                    <span class="ship-laser"></span>
+                </div>
+
+                <ol class="voyage-logs">
+                    <li class="voyage-log">
+                        <span class="log-step">Étape 1 · Décollage</span>
+                        <h3>Qui je suis</h3>
+                        <p>Moi c’est <strong translate="no">eclaire62</strong>, développeur basé en France. Je code pour le plaisir et pour construire des trucs utiles.</p>
+                    </li>
+                    <li class="voyage-log">
+                        <span class="log-step">Étape 2 · Navigation</span>
+                        <h3>Ce que je fais</h3>
+                        <p>Des sites web, des applis React, des scripts Python et des outils sur mesure. HTML, CSS, JavaScript, React, Node.js : mon équipement de bord.</p>
+                    </li>
+                    <li class="voyage-log">
+                        <span class="log-step">Étape 3 · Hyperespace</span>
+                        <h3>On fait équipe ?</h3>
+                        <p>Une idée de projet, une question ? Rejoins l’équipage sur Discord, je réponds avec plaisir.</p>
+                    </li>
+                </ol>
+
+                <div class="voyage-meter" aria-hidden="true"><span></span></div>
+            </div>
+        </section>
+
+        <section class="stack-section reveal" data-reveal="repeat" aria-label="Technologies">
+            <div class="marquee">
+                <ul class="marquee-track" translate="no">
+                    <li><i class="fa-brands fa-python" aria-hidden="true"></i> Python</li>
+                    <li><i class="fa-brands fa-html5" aria-hidden="true"></i> HTML</li>
+                    <li><i class="fa-brands fa-css3-alt" aria-hidden="true"></i> CSS</li>
+                    <li><i class="fa-brands fa-js" aria-hidden="true"></i> JavaScript</li>
+                    <li><i class="fa-brands fa-node-js" aria-hidden="true"></i> Node.js</li>
+                    <li><i class="fa-brands fa-react" aria-hidden="true"></i> React</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="links reveal" aria-labelledby="links-title">
+            <h2 id="links-title" class="section-title">Me retrouver</h2>
+            <div class="cards">
+                <a class="card card-discord" href="https://discord.gg/pdTFgMFaCn" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-brands fa-discord card-icon" aria-hidden="true"></i>
+                    <span class="card-name" translate="no">Discord</span>
+                    <span class="card-desc">Viens discuter sur le serveur</span>
+                    <i class="fa-solid fa-arrow-right card-arrow" aria-hidden="true"></i>
+                </a>
+                <a class="card card-github" href="https://github.com/eclaire62" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-brands fa-github card-icon" aria-hidden="true"></i>
+                    <span class="card-name" translate="no">GitHub</span>
+                    <span class="card-desc">Mes projets et mon code</span>
+                    <i class="fa-solid fa-arrow-right card-arrow" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p class="clock"><i class="fa-regular fa-clock" aria-hidden="true"></i> <span class="current-date"></span> <span class="current-time"></span></p>
+        <p class="credit">Vaisseau 3D : « Striker » par <a href="https://quaternius.com" target="_blank" rel="noopener noreferrer" translate="no">Quaternius</a> (CC0)</p>
+        <p>&copy; <span class="current-year"></span> <span translate="no">eclaire62</span></p>
+    </footer>
+
+    <button class="to-top" type="button" aria-label="Retour en haut"><i class="fa-solid fa-rocket" aria-hidden="true"></i></button>
+</body>
+</html>
