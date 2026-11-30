@@ -959,6 +959,14 @@ body.party { animation: party 2s linear infinite; }
     .footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
     .to-top { bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+    /* En ligne sur Netlify, un badge « Powered by Netlify » s'affiche en bas à droite :
+       la barre et la fusée remontent au-dessus de lui (classe posée par Fun.js) */
+    .has-nf-badge .bar,
+    .has-nf-badge .bar.is-scrolled { bottom: calc(64px + env(safe-area-inset-bottom)); }
+    .has-nf-badge .to-top { bottom: calc(136px + env(safe-area-inset-bottom)); }
+    .has-nf-badge .footer { padding-bottom: calc(144px + env(safe-area-inset-bottom)); }
+    .has-nf-badge .voyage.is-live .voyage-sticky { padding-bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
 }
 /* End: Mobile */
 

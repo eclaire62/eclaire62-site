@@ -14,6 +14,9 @@ const lowPower = (navigator.hardwareConcurrency || 8) <= 4
 const isChromium = !!navigator.userAgentData?.brands?.some((b) => /Chromium/.test(b.brand));
 if (isChromium && !lowPower) docRoot.classList.add('can-refract');
 
+// En ligne, Netlify ajoute son badge « Powered by Netlify » (script /.netlify/scripts/hud) : on lui laisse la place
+if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) docRoot.classList.add('has-nf-badge');
+
 /* ---------- 1. Champ d'étoiles « Noir infini » en fond ---------- */
 (() => {
     const canvas = document.querySelector('.stars');
