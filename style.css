@@ -832,7 +832,7 @@ main, .footer { position: relative; z-index: 1; }
 .to-top {
     position: fixed;
     right: 16px;
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px)); /* dans le coin (le bouton Tweaks a été retiré) */
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px)); /* au-dessus du badge « Powered by Netlify » */
     z-index: 24;
     display: grid;
     place-items: center;
