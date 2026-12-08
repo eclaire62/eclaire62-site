@@ -80,9 +80,10 @@ if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) docRoot.clas
         span.addEventListener('pointerenter', () => {
             span.classList.remove('is-jumping');
             void span.offsetWidth; // relance l'animation
-            span.classList.add('is-jumping');
+            span.classList.add('is-in', 'is-jumping');
         });
         span.addEventListener('animationend', (e) => {
+            if (e.animationName === 'char-in') span.classList.add('is-in');
             if (e.animationName === 'char-jump') span.classList.remove('is-jumping');
         });
         title.append(span);

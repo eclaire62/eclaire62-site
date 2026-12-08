@@ -1003,7 +1003,7 @@ body.party { animation: party 2s linear infinite; }
 }
 
 @keyframes char-in {
-    from { opacity: 0; transform: translateY(0.6em) rotate(12deg) scale(0.6); filter: blur(10px); }
+    from { opacity: 0; transform: translateY(0.6em) rotate(12deg) scale(0.6); }
 }
 
 @keyframes char-jump {
@@ -1065,6 +1065,8 @@ body.party { animation: party 2s linear infinite; }
             rainbow 8s linear infinite;
     }
 
+    /* entrée terminée : on ne la rejoue plus (sinon la lettre disparaît après un saut) */
+    .title .char.is-in { animation: rainbow 8s linear infinite; }
     .title .char.is-jumping { animation: char-jump 600ms var(--bounce), rainbow 8s linear infinite; }
 
     .lede { animation: rise-in 700ms var(--ease) 800ms backwards; }
