@@ -90,6 +90,15 @@ async function init() {
     let scrollDir = 1;     // dernier sens de défilement (+1 descend, -1 remonte)
     let spinDir = 1;       // sens de la rotation automatique, suit scrollDir en douceur
     let lastProgress = null;
+
+    // Pilote automatique : si on arrête de défiler pendant l'approche, la spirale d'arrivée ou le départ,
+    // le vaisseau ne se fige plus : il continue sa course dans le dernier sens de défilement
+    // (vers l'orbite en descendant, vers la sortie en remontant), jusqu'à une étape où il tourne tout seul.
+    const ARRIVE = 0.25;          // à partir d'ici, l'orbite tourne d'elle-même (rotation automatique)
+    const AUTO_G = 0.45;          // vitesse du pilote sur la route (≈ 3 s pour l'approche complète)
+    const AUTO_DEPART = 0.35;     // vitesse du pilote pendant le départ (≈ 3 s)
+    const IDLE = 0.35;            // délai sans défilement avant que le pilote prenne la main (s)
+    let autoG = null, autoDepart = 0, idleTime = 0;
     const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
     // Route complète. g < 0 : approche depuis le haut de la page (courbe de Bézier) ; g >= 0 : orbite.
@@ -145,8 +154,23 @@ async function init() {
         // lissage indépendant du nombre d'images par seconde : plus le chiffre est petit, plus c'est « glissé »
         const k = 1 - Math.exp(-dt * 4.5);
         const kFast = 1 - Math.exp(-dt * 8);
-        shown.g += ((target.cruise - target.approach) - shown.g) * k;
-        shown.depart += (target.depart - shown.depart) * k;
+        // objectif = position du défilement, mais le pilote peut avoir de l'avance dans le dernier sens de défilement
+        const scrollG = target.cruise - target.approach;
+        if (autoG === null) autoG = scrollG;
+        autoG = scrollDir > 0 ? Math.max(autoG, scrollG) : Math.min(autoG, scrollG);
+        autoDepart = scrollDir > 0 ? Math.max(autoDepart, target.depart) : Math.min(autoDepart, target.depart);
+        idleTime += dt;
+        if (idleTime > IDLE) {
+            if (autoDepart > 0.001) {
+                // départ entamé : il file jusqu'au bout (ou revient sur l'orbite en remontant)
+                autoDepart = Math.min(1, Math.max(0, autoDepart + scrollDir * AUTO_DEPART * dt));
+            } else if (autoG > -0.98 && autoG < ARRIVE) {
+                // approche / spirale : il rejoint l'orbite (ou repart vers le haut en remontant)
+                autoG = Math.min(ARRIVE, Math.max(-1, autoG + scrollDir * AUTO_G * dt));
+            }
+        }
+        shown.g += (autoG - shown.g) * k;
+        shown.depart += (autoDepart - shown.depart) * k;
         shown.thrust += (target.thrust - shown.thrust) * kFast;
         // rotation automatique : seulement sur l'orbite complète (pas pendant l'approche ni la spirale d'arrivée,
         // sinon le point visé se baladait d'un bout à l'autre de l'écran), et elle s'efface pendant le départ
@@ -277,7 +301,10 @@ async function init() {
         update(state) {
             // dernier sens de défilement (on le garde quand on s'arrête)
             const progress = state.cruise - state.approach + state.depart;
-            if (lastProgress !== null && Math.abs(progress - lastProgress) > 1e-4) scrollDir = progress > lastProgress ? 1 : -1;
+            if (lastProgress !== null && Math.abs(progress - lastProgress) > 1e-4) {
+                scrollDir = progress > lastProgress ? 1 : -1;
+                idleTime = 0; // on défile : le pilote automatique rend la main
+            }
             lastProgress = progress;
             Object.assign(target, state);
             start();
@@ -285,7 +312,7 @@ async function init() {
         // état interne, lu par la campagne de tests
         debug() {
             const p = holder.position;
-            return { g: shown.g, depart: shown.depart, spin, spinDir, scrollDir, travel, uTurn, yaw, climb,
+            return { g: shown.g, depart: shown.depart, autoG, autoDepart, idleTime, spin, spinDir, scrollDir, travel, uTurn, yaw, climb,
                 front, visible, x: p.x, y: p.y, z: p.z, ...stats };
         },
         fire() {

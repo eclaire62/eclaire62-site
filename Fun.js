@@ -15,7 +15,22 @@ const isChromium = !!navigator.userAgentData?.brands?.some((b) => /Chromium/.tes
 if (isChromium && !lowPower) docRoot.classList.add('can-refract');
 
 // En ligne, Netlify ajoute son badge « Powered by Netlify » (script /.netlify/scripts/hud) : on lui laisse la place
-if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) docRoot.classList.add('has-nf-badge');
+// pendant le chargement, puis on le retire une fois la page chargée (et on rend la place au site).
+if (document.querySelector('script[src*="/.netlify/scripts/hud"]')) {
+    docRoot.classList.add('has-nf-badge');
+    const NF_FRAMES = '#nl-badge-frame, #nl-hud-frame';
+    const removeBadge = () => {
+        document.querySelectorAll(NF_FRAMES).forEach((el) => el.remove());
+        docRoot.classList.remove('has-nf-badge');
+    };
+    addEventListener('load', () => {
+        removeBadge();
+        // le script de Netlify est asynchrone : s'il ajoute son badge un peu plus tard, on le retire aussi
+        const watch = new MutationObserver(() => { if (document.querySelector(NF_FRAMES)) removeBadge(); });
+        watch.observe(document.body, { childList: true });
+        setTimeout(() => watch.disconnect(), 15000);
+    }, { once: true });
+}
 
 /* ---------- 1. Champ d'étoiles « Noir infini » en fond : voir starfield.js ---------- */
 
